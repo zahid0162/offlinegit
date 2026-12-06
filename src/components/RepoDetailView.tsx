@@ -77,7 +77,12 @@ export const RepoDetailView: React.FC<RepoDetailViewProps> = ({
   const [deleteConfirmName, setDeleteConfirmName] = useState('');
   const [savingSettings, setSavingSettings] = useState(false);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
+  const isCloudPreview =
+    typeof window !== 'undefined' && window.location.hostname.endsWith('.run.app');
+  const origin =
+    typeof window !== 'undefined' && !isCloudPreview
+      ? window.location.origin
+      : 'http://localhost:3000';
   const httpCloneUrl = `${origin}/git/${repoName}.git`;
 
   const handleCopy = async (key: string, text: string) => {
@@ -390,32 +395,51 @@ export const RepoDetailView: React.FC<RepoDetailViewProps> = ({
             )}
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="flex items-center overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950">
-              <span className="border-r border-neutral-200 px-2.5 py-2 text-xs font-medium text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-                Clone HTTP
-              </span>
-              <code className="max-w-[260px] truncate px-3 py-2 font-mono text-xs text-neutral-800 dark:text-neutral-200">
-                git clone {httpCloneUrl}
-              </code>
-              <button
-                type="button"
-                onClick={() => handleCopy('http', `git clone ${httpCloneUrl}`)}
-                aria-label="Copy HTTP clone command"
-                className="border-l border-neutral-200 px-2.5 py-2 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
-              >
-                {copiedKey === 'http' ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-              </button>
-            </div>
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="flex items-center overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950">
+                <span className="border-r border-neutral-200 px-2.5 py-2 text-xs font-medium text-neutral-500 whitespace-nowrap shrink-0 dark:border-neutral-800 dark:text-neutral-400">
+                  Local Clone
+                </span>
+                <code className="max-w-[260px] truncate px-3 py-2 font-mono text-xs text-neutral-800 dark:text-neutral-200">
+                  git clone {httpCloneUrl}
+                </code>
+                <button
+                  type="button"
+                  onClick={() => handleCopy('http', `git clone ${httpCloneUrl}`)}
+                  aria-label="Copy HTTP clone command"
+                  className="border-l border-neutral-200 px-2.5 py-2 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+                >
+                  {copiedKey === 'http' ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                </button>
+              </div>
 
-            {repo && (
-              <a
-                href={`/api/repos/${encodeURIComponent(repoName)}/archive?ref=${encodeURIComponent(activeRef)}`}
-                className="inline-flex whitespace-nowrap shrink-0 items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                tar.gz
-              </a>
+              {repo && (
+                <div className="flex items-center gap-2">
+                  {repo.commitCount > 0 && (
+                    <a
+                      href={`/api/repos/${encodeURIComponent(repoName)}/bundle`}
+                      className="inline-flex whitespace-nowrap shrink-0 items-center justify-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-2 text-xs font-medium text-white hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
+                    >
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      .bundle
+                    </a>
+                  )}
+                  <a
+                    href={`/api/repos/${encodeURIComponent(repoName)}/archive?ref=${encodeURIComponent(activeRef)}`}
+                    className="inline-flex whitespace-nowrap shrink-0 items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    tar.gz
+                  </a>
+                </div>
+              )}
+            </div>
+            {isCloudPreview && (
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                To clone from this preview into your terminal, download <span className="font-mono">.bundle</span> and run{' '}
+                <span className="font-mono">git clone {repoName}.bundle</span>. Use the HTTP URL when running on localhost/LAN.
+              </p>
             )}
           </div>
         </div>

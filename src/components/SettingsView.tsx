@@ -62,7 +62,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     }
   };
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
+  const isCloudPreview =
+    typeof window !== 'undefined' && window.location.hostname.endsWith('.run.app');
+  const origin =
+    typeof window !== 'undefined' && !isCloudPreview
+      ? window.location.origin
+      : 'http://localhost:3000';
   const cliSnippet = `git clone ${origin}/git/<repo-name>.git\ncd <repo-name>\ngit commit -am "Local commit"\ngit push origin main`;
 
   return (
