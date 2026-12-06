@@ -1,0 +1,6 @@
+{
+  "name": "offlinegit",
+  "description": "Self-hosted local organization Git hub with minimal web repository management and automated nightly snapshots to a local network drive.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
